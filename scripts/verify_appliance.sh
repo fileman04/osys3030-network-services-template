@@ -344,10 +344,16 @@ fi
 
 # 4.2 Configuration Syntax Test (kea-dhcp4 -t)
 if command -v kea-dhcp4 >/dev/null 2>&1; then
-    if kea-dhcp4 -t /etc/kea/kea-dhcp4.conf >/dev/null 2>&1; then
-        check_pass "Kea configuration syntax validation passed (kea-dhcp4 -t)."
+    KEA_TEST_USER="root"
+    if id _kea >/dev/null 2>&1; then
+        KEA_TEST_USER="_kea"
+    elif id kea >/dev/null 2>&1; then
+        KEA_TEST_USER="kea"
+    fi
+    if sudo -u "${KEA_TEST_USER}" kea-dhcp4 -t /etc/kea/kea-dhcp4.conf >/dev/null 2>&1; then
+        check_pass "Kea configuration syntax validation passed (kea-dhcp4 -t as ${KEA_TEST_USER})."
     else
-        check_fail "kea-dhcp4 -t detected configuration errors!" "$(kea-dhcp4 -t /etc/kea/kea-dhcp4.conf 2>&1)"
+        check_fail "kea-dhcp4 -t detected configuration errors!" "$(sudo -u "${KEA_TEST_USER}" kea-dhcp4 -t /etc/kea/kea-dhcp4.conf 2>&1 | tail -n 20)"
     fi
 else
     check_warn "kea-dhcp4 binary not found in PATH."
